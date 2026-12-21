@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b365d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Drug Registry" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Drug Registry — የመድኃኒት መዝገብ አፕ</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #1b365d;
+      --navy-2: #284b7c;
+      --teal: #0f766e;
+      --blue: #1d4ed8;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-txt: #166534;
+      --warn-bg: #fef3c7;
+      --warn-txt: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-txt: #991b1b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Abyssinica SIL", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    .app-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+    .app-bar-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      display: grid; place-items: center; font-size: 1.25rem; font-weight: 700;
+    }
+    .brand h1 { margin: 0; font-size: 1.12rem; }
+    .brand p { margin: 1px 0 0; font-size: 0.78rem; opacity: 0.92; }
+    .bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .install-btn {
+      background: #ffffff; color: var(--navy); border: none; border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .container { max-width: 1280px; margin: 14px auto; padding: 0 12px; }
+    .desktop-tabs { display: none; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .desktop-tabs { display: flex; }
+      .bottom-nav { display: none !important; }
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #ffffff; border-top: 1px solid #cbd5e1;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bnav-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 4px 10px; font-family: inherit; font-size: 0.73rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--navy); background: #eff6ff; border-top: 3px solid var(--navy); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 768px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--card); border-radius: 12px; padding: 12px 14px;
+      border: 1px solid #e2e8f0; border-top: 4px solid var(--navy);
+    }
+    .kpi .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.18rem; font-weight: 700; margin-top: 2px; color: var(--navy); }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px;
+      border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--navy); }
+    .tip {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px;
+    }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; align-items: end; }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; align-items: end; }
+    @media (min-width: 768px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    label { display: block; font-size: 0.79rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 15px; font-family: inherit; background: #fff; color: var(--text); min-height: 40px;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-save { background: var(--teal); color: #fff; }
+    .btn-add { background: var(--blue); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-ghost { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-del { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .live-calc {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: #f8fafc; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.86rem; color: var(--navy);
+    }
+    .tbl-wrap { overflow-x: auto; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: var(--navy); color: #fff; font-weight: 700; white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.75rem; display: inline-block; }
+    .b-bad { background: var(--bad-bg); color: var(--bad-txt); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-txt); }
+    .filter-banner {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .ms-wrap { position: relative; }
+    .ms-btn {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
+      background: #fff; font-size: 14px; min-height: 40px; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; font-family: inherit; color: var(--text);
+    }
+    .ms-panel {
+      display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+      border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 10px 25px rgba(15,23,42,0.14);
+      z-index: 60; max-height: 270px; overflow-y: auto; padding: 8px; margin-top: 4px;
+    }
+    .ms-panel.open { display: block; }
+    .ms-actions { display: flex; gap: 6px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
+    .ms-actions button { flex: 1; padding: 4px 8px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; cursor: pointer; font-family: inherit; }
+    .ms-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+    .ms-item:hover { background: #f1f5f9; }
+    .ms-item input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; margin: 0; accent-color: var(--navy); }
+    .ms-search { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; font-size: 13px; min-height: 34px; }
+    .sec-modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 95;
+    }
+    .sec-modal-bg.open { display: flex; }
+    .sec-card {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%;
+      padding: 18px; border-top: 5px solid #dc2626; box-shadow: 0 14px 32px rgba(0,0,0,0.28);
+    }
+    .sec-err { color: #b91c1c; font-size: 0.84rem; font-weight: 700; margin-top: 6px; min-height: 18px; }
+    .toast {
+      position: fixed; bottom: 78px; right: 16px; background: var(--navy); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 95;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="brand">
+        <div class="brand-badge">💊</div>
+        <div>
+          <h1>Drug Registry</h1>
+          <p>ወጪ፣ ገቢ፣ እዳ እና የስቶር ክምችት — ያለ ኢንተርኔት (Offline)</p>
+        </div>
+      </div>
+      <div class="bar-actions">
+        <button class="install-btn" onclick="openPassModal()">🔒 ፓስወርድ</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="desktop-tabs">
+      <button class="tab-btn active" data-v="vEntry" onclick="switchTab('vEntry')">1. የዕለት ምዝገባ</button>
+      <button class="tab-btn" data-v="vDebts" onclick="switchTab('vDebts')">2. ባለሙያዎች እዳ</button>
+      <button class="tab-btn" data-v="vStock" onclick="switchTab('vStock')">3. ስቶር ክምችት</button>
+      <button class="tab-btn" data-v="vCatalog" onclick="switchTab('vCatalog')">4. መድኃኒት ማህደር</button>
+    </div>
+
+    <section id="vEntry" class="view active">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">ጠቅላላ ወጪ (ብር)</div><div class="val" id="kExp">0.00</div></div>
+        <div class="kpi" style="border-top-color:#166534;"><div class="lbl">ጠቅላላ ገቢ (ብር)</div><div class="val" id="kPay" style="color:#166534;">0.00</div></div>
+        <div class="kpi" style="border-top-color:#991b1b;"><div class="lbl">ጠቅላላ የቀረ እዳ (ብር)</div><div class="val" id="kDebt" style="color:#991b1b;">0.00</div></div>
+        <div class="kpi" style="border-top-color:#1d4ed8;"><div class="lbl">ቀሪ ስቶር ዋጋ (ብር)</div><div class="val" id="kStockVal" style="color:#1d4ed8;">0.00</div></div>
+      </div>
+
+      <div class="card" id="autoEmailSyncCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 style="margin:0;">☁️ በራስ-ሰር ወደ ኢሜይልና Google Sheet ማስቀመጫ (Auto-Sync)</h2>
+          <span class="badge b-ok" id="autoSyncStatusBadge">ዝግጁ</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="gasWebhookUrl">Google Apps Script Web App URL</label>
+            <input type="url" id="gasWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveGasConfig()" />
+          </div>
+          <div>
+            <label for="gasTargetEmail">የሚላክበት ኢሜይል (Email)</label>
+            <input type="email" id="gasTargetEmail" placeholder="example@gmail.com" oninput="saveGasConfig()" />
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:0.84rem;">
+              <input type="checkbox" id="gasAutoOnSave" onchange="saveGasConfig()" style="width:18px;height:18px;min-height:18px;" />
+              <span>«አስቀምጥ» ሲባል በራስ-ሰር ላክ</span>
+            </label>
+            <button type="button" class="btn btn-navy" onclick="sendReportToGas(false)">📤 አሁኑኑ ላክ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 style="margin:0;">ፈጣን የዕለት ምዝገባ</h2>
+          <button type="button" class="btn btn-del" onclick="requestClearSection('entries')">🗑️ ምዝገባ አጽዳ (2-Step)</button>
+        </div>
+        <div class="tip">
+          <strong>እንዴት እንደሚሰራ፦</strong> ① ቀንና የባለሙያውን ስም ያስገቡ ② መድኃኒት ይምረጡ ወይም አዲስ ይጻፉ ③ ብዛትና ዋጋ ሞልተው <strong>«አስቀምጥ»</strong> ይበሉ።
+        </div>
+        <div class="grid-4">
+          <div><label for="fDate">ቀን</label><input type="date" id="fDate" /></div>
+          <div><label for="fExpert">የባለሙያው ስም</label><input list="dlExperts" id="fExpert" placeholder="ስም ይምረጡ ወይም ይጻፉ" oninput="recalc()" /></div>
+          <div><label for="fKebele">ቀበሌ</label><input type="text" id="fKebele" placeholder="ቀበሌ ይጻፉ..." /></div>
+          <div><label for="fPay">የዛሬ ገቢ / ክፍያ (ብር)</label><input type="number" id="fPay" step="0.01" min="0" value="0" oninput="recalc()" /></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34%;min-width:170px;">መድኃኒት</th>
+                <th style="width:14%;min-width:95px;">መለኪያ</th>
+                <th style="width:13%;min-width:90px;" class="num">ብዛት</th>
+                <th style="width:15%;min-width:105px;" class="num">ያንዱ ዋጋ</th>
+                <th style="width:13%;min-width:95px;" class="num">ድምር (ብር)</th>
+                <th style="width:11%;min-width:75px;" class="center">አስወግድ</th>
+              </tr>
+            </thead>
+            <tbody id="linesBody"></tbody>
+          </table>
+        </div>
+        <datalist id="dlMeds"></datalist>
+        <datalist id="dlExperts"></datalist>
+        <div class="actions">
+          <button class="btn btn-add" onclick="addRow()">➕ መድኃኒት ጨምር</button>
+          <button class="btn btn-save" onclick="saveBatch()">💾 አስቀምጥ</button>
+          <button class="btn btn-ghost" onclick="clearForm(true)">አጽዳ</button>
+        </div>
+        <div id="liveCalc" class="live-calc"></div>
+      </div>
+
+      <div class="card">
+        <h2>የተመዘገቡ ግብይቶች ዝርዝር</h2>
+        <div class="grid-3">
+          <div class="ms-wrap">
+            <label>በባለሙያ ስም ምረጥ</label>
+            <button type="button" class="ms-btn" onclick="toggleMsPanel('msExpPanel')">
+              <span id="msExpLabel">ሁሉም ባለሙያዎች</span><span>▾</span>
+            </button>
+            <div id="msExpPanel" class="ms-panel">
+              <input type="text" class="ms-search" id="msExpSearch" placeholder="ባለሙያ ይፈልጉ..." oninput="renderExpMultiSelect()" />
+              <div class="ms-actions">
+                <button type="button" onclick="selectAllExperts(true)">✓ ሁሉንም</button>
+                <button type="button" onclick="selectAllExperts(false)">✕ አጽዳ</button>
+              </div>
+              <div id="msExpList"></div>
+            </div>
+          </div>
+
+          <div class="ms-wrap">
+            <label>በመድኃኒት ፈልግ</label>
+            <button type="button" class="ms-btn" onclick="toggleMsPanel('msMedPanel')">
+              <span id="msMedLabel">ሁሉም መድኃኒቶች</span><span>▾</span>
+            </button>
+            <div id="msMedPanel" class="ms-panel">
+              <input type="text" class="ms-search" id="msMedSearch" placeholder="መድኃኒት ይፈልጉ..." oninput="renderMedMultiSelect()" />
+              <div class="ms-actions">
+                <button type="button" onclick="selectAllMeds(true)">✓ ሁሉንም</button>
+                <button type="button" onclick="selectAllMeds(false)">✕ አጽዳ</button>
+              </div>
+              <div id="msMedList"></div>
+            </div>
+          </div>
+
+          <div class="ms-wrap">
+            <label>በቀን ፈልግ</label>
+            <button type="button" class="ms-btn" onclick="toggleMsPanel('msDatePanel')">
+              <span id="msDateLabel">ሁሉም ቀናት</span><span>▾</span>
+            </button>
+            <div id="msDatePanel" class="ms-panel">
+              <div class="ms-actions">
+                <button type="button" onclick="selectAllDates(true)">✓ ሁሉንም</button>
+                <button type="button" onclick="selectAllDates(false)">✕ አጽዳ</button>
+              </div>
+              <div id="msDateList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="filterBanner" class="filter-banner"></div>
+
+        <div class="actions" style="margin-bottom:10px;">
+          <button class="btn btn-save" onclick="exportFilteredExcel()">📊 ወደ Excel (XLS) ላክ</button>
+          <button class="btn btn-ghost" onclick="resetSearch()">ፍለጋ መልስ</button>
+          <button class="btn btn-ghost" onclick="window.print()">🖨️ አትም</button>
+          <button class="btn btn-del" onclick="requestResetAll()">↺ ዳግም አስጀምር</button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ቀን</th><th>ባለሙያ</th><th>ቀበሌ</th><th>መድኃኒት</th><th>መለኪያ</th>
+                <th class="num">ብዛት</th><th class="num">ያንዱ ዋጋ</th><th class="num">የዛሬ ወጪ</th>
+                <th class="num">የዛሬ ገቢ</th><th class="num">የተከማቸ ወጪ</th><th class="num">የተከማቸ ገቢ</th>
+                <th class="num">የቀረ እዳ</th><th class="center">ሰርዝ</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>የእያንዳንዱ ባለሙያ ወጪ፣ ገቢ እና የቀረ እዳ</h2>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label for="debtFindName">ባለሙያ ፈልግ</label>
+            <input list="dlExperts" id="debtFindName" placeholder="የባለሙያ ስም ይጻፉ..." oninput="renderAll()" />
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('debtFindName').value='';renderAll();">ሁሉንም አሳይ</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th><th>ባለሙያ / ቀን</th><th>መድኃኒት</th>
+                <th class="num">ወጪ (ብር)</th><th class="num">ገቢ (ብር)</th>
+                <th class="num">የቀረ እዳ (ብር)</th><th>ሁኔታ</th>
+              </tr>
+            </thead>
+            <tbody id="quickExpertsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vDebts" class="view">
+      <div class="card">
+        <h2>የእያንዳንዱ ባለሙያ የገቢ መጠን ብቻ</h2>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label for="incSearchName">ባለሙያ ፈልግ</label>
+            <input list="dlExperts" id="incSearchName" placeholder="የባለሙያ ስም ይጻፉ..." oninput="renderExpertIncomeOnly()" />
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('incSearchName').value='';renderExpertIncomeOnly();">ሁሉንም አሳይ</button>
+            <button type="button" class="btn btn-save" onclick="exportExpertIncomeExcel()">📊 ገቢውን ወደ Excel ላክ</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th><th>ቀን</th><th>ባለሙያ</th><th class="num">የቀን ገቢ (ብር)</th><th class="num">የተከማቸ ገቢ (ብር)</th>
+              </tr>
+            </thead>
+            <tbody id="expertIncomeOnlyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>የባለሙያዎች ማጠቃለያ</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th><th>የባለሙያው ስም</th><th class="num">መዝገብ ብዛት</th>
+                <th class="num">ጠቅላላ ወጪ (ብር)</th><th class="num">ጠቅላላ ገቢ (ብር)</th>
+                <th class="num">የቀረ እዳ (ብር)</th><th>ሁኔታ</th>
+              </tr>
+            </thead>
+            <tbody id="debtsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vStock" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 style="margin:0;">ወደ ስቶር ገቢ መመዝገቢያ</h2>
+          <button type="button" class="btn btn-del" onclick="requestClearSection('stock')">🗑️ ስቶር አጽዳ (2-Step)</button>
+        </div>
+        <div class="grid-4">
+          <div><label for="stDate">የገቢ ቀን</label><input type="date" id="stDate" /></div>
+          <div><label for="stMed">መድኃኒት</label><input list="dlMeds" id="stMed" placeholder="ይምረጡ ወይም ይጻፉ" oninput="fillFromCatalog()" /></div>
+          <div><label for="stUnit">መለኪያ</label><input type="text" id="stUnit" placeholder="vial, box, dose" /></div>
+          <div><label for="stPrice">ያንዱ ዋጋ (ብር)</label><input type="number" id="stPrice" step="0.01" min="0" value="0" /></div>
+          <div><label for="stQty">ገቢ ብዛት</label><input type="number" id="stQty" step="0.01" min="0" value="0" /></div>
+          <div><label for="stExpiry">ማብቂያ ቀን</label><input type="date" id="stExpiry" /></div>
+          <div><label for="stReceiver">ገቢ ያደረገው</label><input type="text" id="stReceiver" placeholder="ስም" /></div>
+        </div>
+        <button class="btn btn-save" onclick="addStockIn()">📥 ገቢ መዝግብ</button>
+      </div>
+
+      <div class="card">
+        <h2>የገቢ ዝርዝር</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th><th>የገቢ ቀን</th><th>መድኃኒት</th><th>መለኪያ</th>
+                <th class="num">የገባ ብዛት</th><th class="num">ያንዱ ዋጋ</th>
+                <th class="num">ጠቅላላ ዋጋ</th><th>ገቢ ያደረገው</th><th>ማብቂያ ቀን</th>
+              </tr>
+            </thead>
+            <tbody id="stockLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>የስቶር ክምችት ማጠቃለያ</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th><th>መድኃኒት</th><th>መለኪያ</th><th class="num">ገቢ</th>
+                <th class="num">ወጪ</th><th class="num">ቀሪ</th><th class="num">ቀሪ ዋጋ (ብር)</th><th>ሁኔታ</th>
+              </tr>
+            </thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vCatalog" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 style="margin:0;">የመድኃኒቶች ማህደር (19 ነባር + አዲስ)</h2>
+          <button type="button" class="btn btn-del" onclick="requestClearSection('catalog')">🗑️ ማህደር አጽዳ (2-Step)</button>
+        </div>
+        <div class="grid-3">
+          <div><label for="cName">የመድኃኒት ስም</label><input list="dlMeds" type="text" id="cName" oninput="autoSelectCatalogDefault(this.value)" placeholder="ይጻፉ ወይም ነባር ይምረጡ..." /></div>
+          <div><label for="cUnit">መለኪያ</label><input type="text" id="cUnit" /></div>
+          <div><label for="cPrice">ያንዱ ዋጋ (ብር)</label><input type="number" id="cPrice" step="0.01" min="0" value="0" /></div>
+        </div>
+        <button class="btn btn-navy" onclick="saveCatItem()">💾 ማህደር አስቀምጥ</button>
+        <div class="tbl-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>ተ.ቁ</th><th>መድኃኒት</th><th>መለኪያ</th><th class="num">ያንዱ ዋጋ</th><th class="num">ገቢ ክምችት</th></tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-v="vEntry" onclick="switchTab('vEntry')">📝 ምዝገባ</button>
+    <button class="bnav-btn" data-v="vDebts" onclick="switchTab('vDebts')">👥 እዳ</button>
+    <button class="bnav-btn" data-v="vStock" onclick="switchTab('vStock')">📦 ስቶር</button>
+    <button class="bnav-btn" data-v="vCatalog" onclick="switchTab('vCatalog')">💊 ማህደር</button>
+  </nav>
+
+  <div id="guardModal" class="sec-modal-bg" onclick="if(event.target===this)closeGuardModal()">
+    <div class="sec-card">
+      <h3 id="guardTitle" style="margin:0 0 8px;color:#991b1b;">የጥንቃቄ ማረጋገጫ</h3>
+      <p id="guardDesc" style="margin:0 0 12px;font-size:0.9rem;color:#334155;"></p>
+      <div id="guardStep1">
+        <label for="guardPassInput">ፓስወርድ ያስገቡ (ነባሪ፦ 1234)</label>
+        <input type="password" id="guardPassInput" onkeydown="if(event.key==='Enter')verifyGuardStep1()" />
+        <div class="sec-err" id="guardErr"></div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" onclick="closeGuardModal()">ሰርዝ</button>
+          <button class="btn btn-del" onclick="verifyGuardStep1()">ቀጣይ (ደረጃ 2) ➔</button>
+        </div>
+      </div>
+      <div id="guardStep2" style="display:none;">
+        <p style="color:#991b1b;font-weight:700;font-size:0.88rem;">⚠️ 2ኛ ደረጃ፦ በእርግጥ ይጥፋ?</p>
+        <div class="actions" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" onclick="closeGuardModal()">ተመለስ</button>
+          <button class="btn btn-del" onclick="executeGuardedAction()">✓ አዎ፣ አጥፋ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="passModal" class="sec-modal-bg" onclick="if(event.target===this)closePassModal()">
+    <div class="sec-card" style="border-top-color:var(--navy);">
+      <h3 style="margin:0 0 8px;color:var(--navy);">🔒 የመሰረዣ ፓስወርድ መቀየሪያ</h3>
+      <div style="margin-bottom:10px;"><label for="curPassInp">የአሁኑ ፓስወርድ</label><input type="password" id="curPassInp" /></div>
+      <div style="margin-bottom:10px;"><label for="newPassInp">አዲስ ፓስወርድ</label><input type="password" id="newPassInp" /></div>
+      <div class="sec-err" id="passErr"></div>
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closePassModal()">ዝጋ</button>
+        <button class="btn btn-navy" onclick="saveNewPassword()">አስቀምጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "drug_registry_app_v36";
+    const PASS_KEY = "drug_registry_guard_pass_v1";
+    const GAS_CFG_KEY = "drug_registry_gas_cfg_v36";
+    const DEFAULT_MEDS = [
+      { name: "Penstrep", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Oxy ttc 10%", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Oxy ttc 20%", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Ivermectin", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Multivitamine", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Sulpha", unit: "vial", price: 0, stockIn: 0 },
+      { name: "Diminazine", unit: "sachet", price: 0, stockIn: 0 },
+      { name: "Albendazole 300", unit: "box", price: 0, stockIn: 0 },
+      { name: "Albendazole 2500", unit: "box", price: 0, stockIn: 0 },
+      { name: "Tetra 3400", unit: "box", price: 0, stockIn: 0 },
+      { name: "Tetra 600", unit: "box", price: 0, stockIn: 0 },
+      { name: "Tetra 900", unit: "box", price: 0, stockIn: 0 },
+      { name: "Fenbendazole", unit: "sachet", price: 0, stockIn: 0 },
+      { name: "Oxy powder", unit: "sachet", price: 0, stockIn: 0 },
+      { name: "Anthrax", unit: "dose", price: 0, stockIn: 0 },
+      { name: "B.pasteur", unit: "dose", price: 0, stockIn: 0 },
+      { name: "Ovi.pas", unit: "dose", price: 0, stockIn: 0 },
+      { name: "Blackleg", unit: "dose", price: 0, stockIn: 0 },
+      { name: "Rabies", unit: "dose", price: 0, stockIn: 0 }
+    ];
+
+    let state = loadState();
+    let selectedExperts = new Set();
+    let selectedMeds = new Set();
+    let selectedDates = new Set();
+    let clearedMedsManually = false;
+    let clearedDatesManually = false;
+    let pendingGuardAction = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.catalog) && Array.isArray(p.entries)) {
+            return {
+              catalog: p.catalog,
+              experts: Array.isArray(p.experts) ? p.experts : [],
+              entries: p.entries.map(e => ({ ...e, lockedPrice: e.lockedPrice !== undefined ? Number(e.lockedPrice) : Number(e.price || 0) })),
+              stockLogs: Array.isArray(p.stockLogs) ? p.stockLogs : []
+            };
+          }
+        }
+      } catch (e) {}
+      return { catalog: DEFAULT_MEDS.map(m => ({ ...m })), experts: [], entries: [], stockLogs: [] };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function notify(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".tab-btn, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === id));
+      renderAll();
+    }
+
+    function findMed(name) {
+      const n = String(name || "").trim().toLowerCase();
+      return state.catalog.find(m => String(m.name || "").trim().toLowerCase() === n) || null;
+    }
+
+    function syncDatalists() {
+      document.getElementById("dlMeds").innerHTML = state.catalog.map(m => `<option value="${esc(m.name)}"></option>`).join("");
+      const names = new Set([...state.experts, ...state.entries.map(e => e.expert).filter(Boolean)]);
+      document.getElementById("dlExperts").innerHTML = [...names].map(n => `<option value="${esc(n)}"></option>`).join("");
+    }
+
+    function addRow() {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input list="dlMeds" class="r-med" placeholder="መድኃኒት ይምረጡ ወይም ይጻፉ" oninput="pickMed(this)" /></td>
+        <td><input type="text" class="r-unit" placeholder="vial / box / dose" oninput="recalc()" /></td>
+        <td><input type="number" class="r-qty num" step="0.01" min="0" placeholder="ብዛት ያስገቡ" oninput="calcRow(this)" /></td>
+        <td><input type="number" class="r-price num" step="0.01" min="0" value="0" oninput="calcRow(this)" /></td>
+        <td class="num r-total">0.00</td>
+        <td class="center"><button type="button" class="btn btn-del" onclick="removeRow(this)">✕</button></td>
+      `;
+      document.getElementById("linesBody").appendChild(tr);
+      recalc();
+    }
+
+    function removeRow(btn) {
+      const tb = document.getElementById("linesBody");
+      if (tb.rows.length > 1) btn.closest("tr").remove();
+      else {
+        const r = btn.closest("tr");
+        r.querySelector(".r-med").value = "";
+        r.querySelector(".r-unit").value = "";
+        r.querySelector(".r-qty").value = "";
+        r.querySelector(".r-price").value = "0";
+        r.querySelector(".r-total").textContent = "0.00";
+      }
+      recalc();
+    }
+
+    function pickMed(inp) {
+      const hit = findMed(inp.value);
+      const r = inp.closest("tr");
+      if (hit) {
+        r.querySelector(".r-unit").value = hit.unit || "";
+        r.querySelector(".r-price").value = Number(hit.price || 0);
+      }
+      calcRow(inp);
+    }
+
+    function calcRow(el) {
+      const r = el.closest("tr");
+      const q = Number(r.querySelector(".r-qty").value || 0);
+      const p = Number(r.querySelector(".r-price").value || 0);
+      r.querySelector(".r-total").textContent = fmtMoney(q * p);
+      recalc();
+    }
+
+    function recalc() {
+      const payToday = Number(document.getElementById("fPay").value || 0);
+      let todayExp = 0;
+      document.querySelectorAll("#linesBody tr").forEach(tr => {
+        const q = Number(tr.querySelector(".r-qty").value || 0);
+        const p = Number(tr.querySelector(".r-price").value || 0);
+        todayExp += q * p;
+      });
+      document.getElementById("liveCalc").textContent =
+        `የዛሬ ወጪ፦ ${fmtMoney(todayExp)} ብር  |  የዛሬ ገቢ፦ ${fmtMoney(payToday)} ብር  |  የቀን ልዩነት፦ ${fmtMoney(todayExp - payToday)} ብር`;
+    }
+
+    function saveBatch() {
+      const date = document.getElementById("fDate").value || new Date().toISOString().slice(0, 10);
+      const expert = document.getElementById("fExpert").value.trim();
+      const kebele = document.getElementById("fKebele").value.trim();
+      const payment = Number(document.getElementById("fPay").value || 0);
+      if (!expert) { alert("እባክዎ የባለሙያውን ስም ያስገቡ።"); return; }
+      if (!state.experts.some(x => x.toLowerCase() === expert.toLowerCase())) state.experts.push(expert);
+
+      const items = [];
+      document.querySelectorAll("#linesBody tr").forEach(tr => {
+        const med = tr.querySelector(".r-med").value.trim();
+        const unit = tr.querySelector(".r-unit").value.trim() || "unit";
+        const qty = Number(tr.querySelector(".r-qty").value || 0);
+        const price = Number(tr.querySelector(".r-price").value || 0);
+        if (med || qty > 0) {
+          const mName = med || "(ያልተሰየመ መድኃኒት)";
+          if (!findMed(mName)) state.catalog.push({ name: mName, unit, price, stockIn: 0 });
+          items.push({ med: mName, unit, qty, price });
+        }
+      });
+
+      if (items.length === 0 && payment <= 0) {
+        alert("ቢያንስ አንድ መድኃኒት ወይም የገቢ ገንዘብ ያስገቡ።");
+        return;
+      }
+
+      const gid = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      if (items.length > 0) {
+        items.forEach((it, idx) => {
+          state.entries.push({
+            id: gid + "_" + idx, date, expert, kebele,
+            medicine: it.med, unit: it.unit, qty: it.qty,
+            price: it.price, lockedPrice: it.price,
+            payment: idx === 0 ? payment : 0
+          });
+          if (!clearedMedsManually) selectedMeds.add(it.med);
+        });
+      } else {
+        state.entries.push({
+          id: gid + "_pay", date, expert, kebele,
+          medicine: "(የገቢ ክፍያ)", unit: "-", qty: 0, price: 0, lockedPrice: 0, payment
+        });
+        if (!clearedMedsManually) selectedMeds.add("(የገቢ ክፍያ)");
+      }
+      if (!clearedDatesManually) selectedDates.add(date);
+
+      saveState();
+      clearForm(true);
+      renderAll();
+      notify("ግብይቱ ተመዝግቧል።");
+      if (document.getElementById("gasAutoOnSave")?.checked) {
+        sendReportToGas(true);
+      }
+    }
+
+    function clearForm(keepDate = true) {
+      if (!keepDate) document.getElementById("fDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("fExpert").value = "";
+      document.getElementById("fKebele").value = "";
+      document.getElementById("fPay").value = "0";
+      document.getElementById("linesBody").innerHTML = "";
+      addRow();
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      notify("ተሰርዟል።");
+    }
+
+    function toggleMsPanel(id) {
+      document.querySelectorAll(".ms-panel").forEach(p => {
+        if (p.id === id) p.classList.toggle("open");
+        else p.classList.remove("open");
+      });
+      renderAllFilters();
+    }
+
+    document.addEventListener("click", ev => {
+      if (!ev.target.closest(".ms-wrap")) {
+        document.querySelectorAll(".ms-panel").forEach(p => p.classList.remove("open"));
+      }
+    });
+
+    function syncDefaultSelections() {
+      const allMeds = [...new Set(state.entries.map(e => e.medicine).filter(Boolean))];
+      const allDates = [...new Set(state.entries.map(e => e.date).filter(Boolean))];
+      if (!clearedMedsManually) allMeds.forEach(m => selectedMeds.add(m));
+      if (!clearedDatesManually) allDates.forEach(d => selectedDates.add(d));
+    }
+
+    function renderExpMultiSelect() {
+      const q = (document.getElementById("msExpSearch")?.value || "").trim().toLowerCase();
+      const names = [...new Set([...state.experts, ...state.entries.map(e => e.expert).filter(Boolean)])].sort();
+      const list = q ? names.filter(n => n.toLowerCase().includes(q)) : names;
+      const box = document.getElementById("msExpList");
+      box.innerHTML = list.length ? list.map(n => `
+        <label class="ms-item">
+          <input type="checkbox" data-exp="${esc(n)}" ${selectedExperts.has(n) ? "checked" : ""} />
+          <span>${esc(n)}</span>
+        </label>
+      `).join("") : '<div style="padding:6px;color:#64748b;font-size:13px;">ባለሙያ አልተገኘም።</div>';
+      box.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => toggleExpert(cb.dataset.exp, cb.checked));
+      });
+      document.getElementById("msExpLabel").textContent = selectedExperts.size === 0 ? "ሁሉም ባለሙያዎች" : `${selectedExperts.size} ባለሙያ ተመርጧል`;
+    }
+
+    function toggleExpert(n, chk) {
+      if (chk) selectedExperts.add(n); else selectedExperts.delete(n);
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function selectAllExperts(all) {
+      selectedExperts.clear();
+      if (all) [...new Set([...state.experts, ...state.entries.map(e => e.expert).filter(Boolean)])].forEach(n => selectedExperts.add(n));
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function renderMedMultiSelect() {
+      const q = (document.getElementById("msMedSearch")?.value || "").trim().toLowerCase();
+      const meds = [...new Set(state.entries.map(e => e.medicine).filter(Boolean))].sort();
+      const list = q ? meds.filter(m => m.toLowerCase().includes(q)) : meds;
+      const box = document.getElementById("msMedList");
+      box.innerHTML = list.length ? list.map(m => `
+        <label class="ms-item">
+          <input type="checkbox" data-med="${esc(m)}" ${selectedMeds.has(m) ? "checked" : ""} />
+          <span>${esc(m)}</span>
+        </label>
+      `).join("") : '<div style="padding:6px;color:#64748b;font-size:13px;">የተመዘገበ መድኃኒት የለም።</div>';
+      box.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => toggleMed(cb.dataset.med, cb.checked));
+      });
+      document.getElementById("msMedLabel").textContent = selectedMeds.size === 0 ? "ምንም አልተመረጠም" : `${selectedMeds.size} መድኃኒት ተመርጧል`;
+    }
+
+    function toggleMed(m, chk) {
+      clearedMedsManually = false;
+      if (chk) selectedMeds.add(m); else selectedMeds.delete(m);
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function selectAllMeds(all) {
+      selectedMeds.clear();
+      clearedMedsManually = !all;
+      if (all) state.entries.forEach(e => { if (e.medicine) selectedMeds.add(e.medicine); });
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function renderDateMultiSelect() {
+      const dates = [...new Set(state.entries.map(e => e.date).filter(Boolean))].sort().reverse();
+      const box = document.getElementById("msDateList");
+      box.innerHTML = dates.length ? dates.map(d => `
+        <label class="ms-item">
+          <input type="checkbox" data-date="${esc(d)}" ${selectedDates.has(d) ? "checked" : ""} />
+          <span>${esc(d)}</span>
+        </label>
+      `).join("") : '<div style="padding:6px;color:#64748b;font-size:13px;">የተመዘገበ ቀን የለም።</div>';
+      box.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => toggleDate(cb.dataset.date, cb.checked));
+      });
+      document.getElementById("msDateLabel").textContent = selectedDates.size === 0 ? "ምንም አልተመረጠም" : `${selectedDates.size} ቀን ተመርጧል`;
+    }
+
+    function toggleDate(d, chk) {
+      clearedDatesManually = false;
+      if (chk) selectedDates.add(d); else selectedDates.delete(d);
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function selectAllDates(all) {
+      selectedDates.clear();
+      clearedDatesManually = !all;
+      if (all) state.entries.forEach(e => { if (e.date) selectedDates.add(e.date); });
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function renderAllFilters() {
+      renderExpMultiSelect();
+      renderMedMultiSelect();
+      renderDateMultiSelect();
+    }
+
+    function resetSearch() {
+      selectedExperts.clear();
+      clearedMedsManually = false;
+      clearedDatesManually = false;
+      selectedMeds = new Set(state.entries.map(e => e.medicine).filter(Boolean));
+      selectedDates = new Set(state.entries.map(e => e.date).filter(Boolean));
+      renderAllFilters();
+      renderLedger();
+    }
+
+    function outQty(medName) {
+      const k = String(medName || "").trim().toLowerCase();
+      return state.entries.filter(e => String(e.medicine || "").trim().toLowerCase() === k)
+        .reduce((s, e) => s + Number(e.qty || 0), 0);
+    }
+
+    function getComputedEntries() {
+      const cExp = {}, cPay = {};
+      return state.entries.map(e => {
+        const k = String(e.expert || "").trim().toLowerCase();
+        const lockP = e.lockedPrice !== undefined ? Number(e.lockedPrice) : Number(e.price || 0);
+        const le = Number(e.qty || 0) * lockP;
+        const lp = Number(e.payment || 0);
+        cExp[k] = (cExp[k] || 0) + le;
+        cPay[k] = (cPay[k] || 0) + lp;
+        return { ...e, lockP, le, lp, ce: cExp[k], cp: cPay[k], cd: cExp[k] - cPay[k] };
+      });
+    }
+
+    function getFilteredRows(allComputed) {
+      return allComputed.filter(r => {
+        if (selectedExperts.size > 0 && !selectedExperts.has(r.expert)) return false;
+        if (clearedMedsManually && selectedMeds.size === 0) return false;
+        if (selectedMeds.size > 0 && !selectedMeds.has(r.medicine)) return false;
+        if (clearedDatesManually && selectedDates.size === 0) return false;
+        if (selectedDates.size > 0 && !selectedDates.has(r.date)) return false;
+        return true;
+      });
+    }
+
+    function renderLedger() {
+      syncDefaultSelections();
+      const allComputed = getComputedEntries();
+      const gExp = allComputed.reduce((s, r) => s + r.le, 0);
+      const gPay = allComputed.reduce((s, r) => s + r.lp, 0);
+
+      let sVal = 0;
+      state.catalog.forEach(m => {
+        const rem = Number(m.stockIn || 0) - outQty(m.name);
+        sVal += rem * Number(m.price || 0);
+      });
+
+      document.getElementById("kExp").textContent = fmtMoney(gExp);
+      document.getElementById("kPay").textContent = fmtMoney(gPay);
+      document.getElementById("kDebt").textContent = fmtMoney(gExp - gPay);
+      document.getElementById("kStockVal").textContent = fmtMoney(sVal);
+
+      const filtered = getFilteredRows(allComputed);
+      const fExp = filtered.reduce((s, x) => s + x.le, 0);
+      const fPay = filtered.reduce((s, x) => s + x.lp, 0);
+
+      document.getElementById("filterBanner").textContent =
+        `የሚታይ ዝርዝር (${filtered.length} መዝገብ)፦ ወጪ ${fmtMoney(fExp)} ብር  |  ገቢ ${fmtMoney(fPay)} ብር  |  ልዩነት ${fmtMoney(fExp - fPay)} ብር`;
+
+      document.getElementById("ledgerBody").innerHTML = filtered.length ? filtered.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td><strong>${esc(r.expert)}</strong></td>
+          <td>${esc(r.kebele || "—")}</td>
+          <td>${esc(r.medicine)}</td>
+          <td>${esc(r.unit)}</td>
+          <td class="num">${Number(r.qty || 0)}</td>
+          <td class="num">${fmtMoney(r.lockP)}</td>
+          <td class="num">${fmtMoney(r.le)}</td>
+          <td class="num">${fmtMoney(r.lp)}</td>
+          <td class="num">${fmtMoney(r.ce)}</td>
+          <td class="num">${fmtMoney(r.cp)}</td>
+          <td class="num">${fmtMoney(r.cd)}</td>
+          <td class="center"><button type="button" class="btn btn-del" onclick="requestDeleteEntry('${esc(r.id)}')">ሰርዝ</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="13" class="center" style="padding:14px;color:#64748b;">ምንም ግብይት አልተገኘም።</td></tr>`;
+
+      renderDebtsAndExperts(allComputed);
+    }
+
+    function renderDebtsAndExperts(allComputed) {
+      const findQ = (document.getElementById("debtFindName")?.value || "").trim().toLowerCase();
+      let names = [...new Set([...state.experts, ...allComputed.map(e => e.expert).filter(Boolean)])];
+      if (findQ) names = names.filter(n => n.toLowerCase().includes(findQ));
+
+      let grandExp = 0, grandPay = 0, grandDebt = 0, grandCnt = 0;
+      let quickHtml = "", summaryHtml = "";
+
+      names.forEach((n, idx) => {
+        const rowsForExp = allComputed.filter(e => e.expert === n);
+        const cnt = rowsForExp.length;
+        const exp = rowsForExp.reduce((s, r) => s + r.le, 0);
+        const pay = rowsForExp.reduce((s, r) => s + r.lp, 0);
+        const debt = exp - pay;
+        grandCnt += cnt; grandExp += exp; grandPay += pay; grandDebt += debt;
+        const stBadge = debt > 0 ? `<span class="badge b-bad">እዳ አለበት</span>` : `<span class="badge b-ok">ክፍያ ተጠናቋል</span>`;
+
+        summaryHtml += `
+          <tr>
+            <td>${idx + 1}</td><td><strong>${esc(n)}</strong></td><td class="num">${cnt}</td>
+            <td class="num">${fmtMoney(exp)}</td><td class="num">${fmtMoney(pay)}</td>
+            <td class="num"><strong>${fmtMoney(debt)}</strong></td><td>${stBadge}</td>
+          </tr>
+        `;
+        quickHtml += `
+          <tr style="background:#e2e8f0;font-weight:700;">
+            <td>${idx + 1}</td><td colspan="2">👤 ባለሙያ፦ ${esc(n)}</td>
+            <td class="num">${fmtMoney(exp)}</td><td class="num">${fmtMoney(pay)}</td>
+            <td class="num">${fmtMoney(debt)}</td><td>${stBadge}</td>
+          </tr>
+        `;
+        rowsForExp.forEach(r => {
+          const rDebt = r.ce - r.cp;
+          quickHtml += `
+            <tr>
+              <td></td><td>${esc(r.date)}</td>
+              <td>${esc(r.medicine)} (${Number(r.qty || 0)} ${esc(r.unit)})</td>
+              <td class="num">${fmtMoney(r.le)}</td><td class="num">${fmtMoney(r.lp)}</td>
+              <td class="num">${fmtMoney(rDebt)}</td><td>${rDebt > 0 ? "ቀሪ እዳ" : "ተሰልቷል"}</td>
+            </tr>
+          `;
+        });
+      });
+
+      document.getElementById("quickExpertsBody").innerHTML = names.length ? quickHtml + `
+        <tr style="background:#edf2f7;font-weight:700;">
+          <td colspan="3">ጠቅላላ ድምር</td><td class="num">${fmtMoney(grandExp)}</td>
+          <td class="num">${fmtMoney(grandPay)}</td><td class="num">${fmtMoney(grandDebt)}</td><td>ድምር</td>
+        </tr>
+      ` : `<tr><td colspan="7" class="center" style="padding:12px;color:#64748b;">ምንም የባለሙያ መዝገብ አልተገኘም።</td></tr>`;
+
+      document.getElementById("debtsBody").innerHTML = names.length ? summaryHtml + `
+        <tr style="background:#edf2f7;font-weight:700;">
+          <td colspan="2">ጠቅላላ ድምር</td><td class="num">${grandCnt}</td>
+          <td class="num">${fmtMoney(grandExp)}</td><td class="num">${fmtMoney(grandPay)}</td>
+          <td class="num">${fmtMoney(grandDebt)}</td><td>ድምር</td>
+        </tr>
+      ` : `<tr><td colspan="7" class="center" style="padding:12px;color:#64748b;">ገና የባለሙያ መዝገብ የለም።</td></tr>`;
+    }
+
+    function fillFromCatalog() {
+      const hit = findMed(document.getElementById("stMed").value);
+      if (hit) {
+        document.getElementById("stUnit").value = hit.unit || "";
+        document.getElementById("stPrice").value = Number(hit.price || 0);
+      }
+    }
+
+    function addStockIn() {
+      const date = document.getElementById("stDate").value || new Date().toISOString().slice(0, 10);
+      const name = document.getElementById("stMed").value.trim();
+      const unit = document.getElementById("stUnit").value.trim() || "unit";
+      const price = Number(document.getElementById("stPrice").value || 0);
+      const qty = Number(document.getElementById("stQty").value || 0);
+      const expiry = document.getElementById("stExpiry").value || "";
+      const receiver = document.getElementById("stReceiver").value.trim();
+      if (!name || qty <= 0) { alert("የመድኃኒት ስምና ከ0 በላይ ብዛት ያስገቡ።"); return; }
+
+      state.stockLogs.push({ date, medicine: name, unit, price, qty, expiry, receiver });
+      const hit = findMed(name);
+      if (hit) {
+        hit.stockIn = Number(hit.stockIn || 0) + qty;
+        hit.unit = unit;
+        if (price > 0) hit.price = price;
+      } else {
+        state.catalog.push({ name, unit, price, stockIn: qty });
+      }
+      saveState();
+      document.getElementById("stQty").value = "0";
+      renderAll();
+      notify("የስቶር ገቢ ተመዝግቧል።");
+    }
+
+    function renderStockLogs() {
+      const tb = document.getElementById("stockLogsBody");
+      if (!state.stockLogs.length) {
+        tb.innerHTML = `<tr><td colspan="9" class="center" style="padding:12px;color:#64748b;">ገና የስቶር ገቢ ዝርዝር የለም።</td></tr>`;
+        return;
+      }
+      let sumQty = 0, sumVal = 0;
+      tb.innerHTML = state.stockLogs.map((s, i) => {
+        const q = Number(s.qty || 0), p = Number(s.price || 0), tot = q * p;
+        sumQty += q; sumVal += tot;
+        return `
+          <tr>
+            <td>${i + 1}</td><td>${esc(s.date)}</td><td><strong>${esc(s.medicine)}</strong></td>
+            <td>${esc(s.unit)}</td><td class="num">${q}</td><td class="num">${fmtMoney(p)}</td>
+            <td class="num"><strong>${fmtMoney(tot)}</strong></td><td>${esc(s.receiver || "—")}</td><td>${esc(s.expiry || "—")}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr style="background:#edf2f7;font-weight:700;">
+          <td colspan="4">ጠቅላላ ገቢ ድምር</td><td class="num">${sumQty}</td><td>-</td>
+          <td class="num">${fmtMoney(sumVal)} ብር</td><td colspan="2"></td>
+        </tr>
+      `;
+    }
+
+    function renderStock() {
+      renderStockLogs();
+      let tIn = 0, tOut = 0, tRem = 0, tVal = 0;
+      document.getElementById("stockBody").innerHTML = state.catalog.map((m, i) => {
+        const inn = Number(m.stockIn || 0);
+        const out = outQty(m.name);
+        const rem = inn - out;
+        const val = rem * Number(m.price || 0);
+        tIn += inn; tOut += out; tRem += rem; tVal += val;
+        const st = rem <= 0 ? `<span class="badge b-bad">ክምችት አልቋል</span>` : (rem <= 10 ? `<span class="badge b-warn">ዝቅተኛ</span>` : `<span class="badge b-ok">በቂ</span>`);
+        return `
+          <tr>
+            <td>${i + 1}</td><td><strong>${esc(m.name)}</strong></td><td>${esc(m.unit)}</td>
+            <td class="num">${inn}</td><td class="num">${out}</td><td class="num"><strong>${rem}</strong></td>
+            <td class="num"><strong>${fmtMoney(val)}</strong></td><td>${st}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr style="background:#edf2f7;font-weight:700;">
+          <td colspan="3">ጠቅላላ ድምር</td><td class="num">${tIn}</td><td class="num">${tOut}</td>
+          <td class="num">${tRem}</td><td class="num">${fmtMoney(tVal)} ብር</td><td>ድምር</td>
+        </tr>
+      `;
+    }
+
+    function autoSelectCatalogDefault(val) {
+      const q = String(val || "").trim().toLowerCase();
+      if (!q) return;
+      const hit = state.catalog.find(m => String(m.name || "").trim().toLowerCase() === q);
+      if (hit) {
+        document.getElementById("cUnit").value = hit.unit || "";
+        document.getElementById("cPrice").value = Number(hit.price || 0);
+      }
+    }
+
+    function saveCatItem() {
+      const name = document.getElementById("cName").value.trim();
+      const unit = document.getElementById("cUnit").value.trim() || "unit";
+      const price = Number(document.getElementById("cPrice").value || 0);
+      if (!name) { alert("የመድኃኒት ስም ያስገቡ።"); return; }
+      const hit = findMed(name);
+      if (hit) { hit.unit = unit; hit.price = price; }
+      else state.catalog.push({ name, unit, price, stockIn: 0 });
+      saveState();
+      renderAll();
+      notify("ማህደር ተቀምጧል።");
+    }
+
+    function renderCatalog() {
+      document.getElementById("catalogBody").innerHTML = state.catalog.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td><td><strong>${esc(m.name)}</strong></td><td>${esc(m.unit)}</td>
+          <td class="num">${fmtMoney(m.price)}</td><td class="num">${Number(m.stockIn || 0)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function getIncomeOnlyRows() {
+      const q = (document.getElementById("incSearchName")?.value || "").trim().toLowerCase();
+      const computed = getComputedEntries().filter(r => Number(r.lp || 0) > 0 || (q && String(r.expert || "").toLowerCase().includes(q)));
+      const filtered = q ? computed.filter(r => String(r.expert || "").trim().toLowerCase().includes(q)) : computed;
+      const runningByExp = {};
+      return filtered.map((r, idx) => {
+        const k = String(r.expert || "").trim().toLowerCase();
+        const inc = Number(r.lp || 0);
+        runningByExp[k] = (runningByExp[k] || 0) + inc;
+        return { idx: idx + 1, date: r.date, expert: r.expert, inc, cumInc: runningByExp[k] };
+      });
+    }
+
+    function renderExpertIncomeOnly() {
+      const tb = document.getElementById("expertIncomeOnlyBody");
+      if (!tb) return;
+      const rows = getIncomeOnlyRows();
+      if (!rows.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="center" style="padding:12px;color:#64748b;">የተመዘገበ የገቢ መረጃ አልተገኘም።</td></tr>`;
+        return;
+      }
+      const totalInc = rows.reduce((s, r) => s + r.inc, 0);
+      tb.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.idx}</td><td>${esc(r.date)}</td><td><strong>${esc(r.expert)}</strong></td>
+          <td class="num">${fmtMoney(r.inc)}</td><td class="num"><strong>${fmtMoney(r.cumInc)}</strong></td>
+        </tr>
+      `).join("") + `
+        <tr style="background:#edf2f7;font-weight:700;">
+          <td colspan="3">ጠቅላላ የገቢ ድምር</td><td class="num">${fmtMoney(totalInc)}</td><td class="num">${fmtMoney(totalInc)}</td>
+        </tr>
+      `;
+    }
+
+    function exportFilteredExcel() {
+      const rows = getFilteredRows(getComputedEntries());
+      if (!rows.length) { alert("ለመላክ የተመረጠ መዝገብ የለም።"); return; }
+      const escX = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const sumExp = rows.reduce((s, r) => s + r.le, 0);
+      const sumPay = rows.reduce((s, r) => s + r.lp, 0);
+      const bodyRows = rows.map(r => `
+        <tr>
+          <td>${escX(r.date)}</td><td>${escX(r.expert)}</td><td>${escX(r.kebele || "")}</td>
+          <td>${escX(r.medicine)}</td><td>${escX(r.unit)}</td><td>${Number(r.qty || 0)}</td>
+          <td>${Number(r.lockP || 0).toFixed(2)}</td><td>${Number(r.le || 0).toFixed(2)}</td>
+          <td>${Number(r.lp || 0).toFixed(2)}</td><td>${Number(r.ce || 0).toFixed(2)}</td>
+          <td>${Number(r.cp || 0).toFixed(2)}</td><td>${Number(r.cd || 0).toFixed(2)}</td>
+        </tr>
+      `).join("");
+      const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>ቀን</th><th>ባለሙያ</th><th>ቀበሌ</th><th>መድኃኒት</th><th>መለኪያ</th><th>ብዛት</th><th>ያንዱ ዋጋ</th><th>የዛሬ ወጪ</th><th>የዛሬ ገቢ</th><th>የተከማቸ ወጪ</th><th>የተከማቸ ገቢ</th><th>የቀረ እዳ</th></tr></thead><tbody>${bodyRows}<tr><td colspan="7"><strong>ጠቅላላ ድምር</strong></td><td><strong>${sumExp.toFixed(2)}</strong></td><td><strong>${sumPay.toFixed(2)}</strong></td><td><strong>${sumExp.toFixed(2)}</strong></td><td><strong>${sumPay.toFixed(2)}</strong></td><td><strong>${(sumExp - sumPay).toFixed(2)}</strong></td></tr></tbody></table></body></html>`;
+      const blob = new Blob(["\uFEFF" + xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "drug_registry_export.xls"; a.click(); URL.revokeObjectURL(url);
+      notify("ወደ Excel ተልኳል!");
+    }
+
+    function exportExpertIncomeExcel() {
+      const rows = getIncomeOnlyRows();
+      if (!rows.length) { alert("ለመላክ የገቢ መረጃ የለም።"); return; }
+      const escX = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const totalInc = rows.reduce((s, r) => s + r.inc, 0);
+      const bodyRows = rows.map(r => `
+        <tr>
+          <td>${r.idx}</td><td>${escX(r.date)}</td><td>${escX(r.expert)}</td>
+          <td>${Number(r.inc || 0).toFixed(2)}</td><td>${Number(r.cumInc || 0).toFixed(2)}</td>
+        </tr>
+      `).join("");
+      const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>ተ.ቁ</th><th>ቀን</th><th>ባለሙያ</th><th>የቀን ገቢ (ብር)</th><th>የተከማቸ ገቢ (ብር)</th></tr></thead><tbody>${bodyRows}<tr><td colspan="3"><strong>ጠቅላላ የገቢ ድምር</strong></td><td><strong>${totalInc.toFixed(2)}</strong></td><td><strong>${totalInc.toFixed(2)}</strong></td></tr></tbody></table></body></html>`;
+      const blob = new Blob(["\uFEFF" + xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "drug_registry_income.xls"; a.click(); URL.revokeObjectURL(url);
+      notify("የገቢ ዝርዝር ወደ Excel ተልኳል!");
+    }
+
+    function getGuardPass() { try { return localStorage.getItem(PASS_KEY) || "1234"; } catch (e) { return "1234"; } }
+    function setGuardPass(p) { try { localStorage.setItem(PASS_KEY, p); } catch (e) {} }
+
+    function openGuardModal(title, desc, fn) {
+      pendingGuardAction = fn;
+      document.getElementById("guardTitle").textContent = title;
+      document.getElementById("guardDesc").textContent = desc;
+      document.getElementById("guardPassInput").value = "";
+      document.getElementById("guardErr").textContent = "";
+      document.getElementById("guardStep1").style.display = "block";
+      document.getElementById("guardStep2").style.display = "none";
+      document.getElementById("guardModal").classList.add("open");
+    }
+    function closeGuardModal() { pendingGuardAction = null; document.getElementById("guardModal").classList.remove("open"); }
+    function verifyGuardStep1() {
+      if (document.getElementById("guardPassInput").value !== getGuardPass()) {
+        document.getElementById("guardErr").textContent = "ፓስወርዱ ትክክል አይደለም።"; return;
+      }
+      document.getElementById("guardStep1").style.display = "none";
+      document.getElementById("guardStep2").style.display = "block";
+    }
+    function executeGuardedAction() { const fn = pendingGuardAction; closeGuardModal(); if (typeof fn === "function") fn(); }
+    function requestDeleteEntry(id) { openGuardModal("ግብይት ማጥፋት", "ይህን ረድፍ ለማጥፋት ፓስወርድ ያስገቡ።", () => deleteEntry(id)); }
+    function requestResetAll() {
+      openGuardModal("ዳግም ማስጀመር", "ሁሉንም ግብይቶች ለማጽዳት ፓስወርድ ያስገቡ።", () => {
+        state = { catalog: DEFAULT_MEDS.map(m => ({ ...m })), experts: [], entries: [], stockLogs: [] };
+        selectedExperts.clear(); selectedMeds.clear(); selectedDates.clear();
+        clearedMedsManually = false; clearedDatesManually = false;
+        saveState(); renderAll(); notify("ዳግም ተጀምሯል።");
+      });
+    }
+    function requestClearSection(section) {
+      if (section === "entries") {
+        openGuardModal("ምዝገባ ሁሉንም ማጥፋት", "ሁሉንም የተመዘገቡ ግብይቶች ለማጥፋት ፓስወርድ ያስገቡ።", () => {
+          state.entries = []; selectedMeds.clear(); selectedDates.clear();
+          saveState(); renderAll(); notify("የምዝገባ መረጃዎች ጸድተዋል።");
+        });
+      } else if (section === "stock") {
+        openGuardModal("ስቶር ሁሉንም ማጥፋት", "የስቶር ገቢ ዝርዝርና ክምችትን 0 ለማድረግ ፓስወርድ ያስገቡ።", () => {
+          state.stockLogs = []; state.catalog.forEach(m => { m.stockIn = 0; });
+          saveState(); renderAll(); notify("የስቶር መረጃዎች ጸድተዋል።");
+        });
+      } else if (section === "catalog") {
+        openGuardModal("ማህደር ሁሉንም ማጥፋት", "የማህደር ዝርዝርን ባዶ ለማድረግ ፓስወርድ ያስገቡ።", () => {
+          state.catalog = []; saveState(); renderAll(); notify("የማህደር መረጃዎች ጸድተዋል።");
+        });
+      }
+    }
+    function openPassModal() { document.getElementById("passModal").classList.add("open"); }
+    function closePassModal() { document.getElementById("passModal").classList.remove("open"); }
+    function saveNewPassword() {
+      const cur = document.getElementById("curPassInp").value, nw = document.getElementById("newPassInp").value.trim();
+      if (cur !== getGuardPass()) { document.getElementById("passErr").textContent = "የአሁኑ ፓስወርድ የተሳሳተ ነው።"; return; }
+      if (nw.length < 2) { document.getElementById("passErr").textContent = "ቢያንስ 2 ፊደል/ቁጥር ያስገቡ።"; return; }
+      setGuardPass(nw); closePassModal(); notify("ፓስወርድ ተቀይሯል።");
+    }
+
+    function loadGasConfig() {
+      try {
+        const raw = localStorage.getItem(GAS_CFG_KEY);
+        if (!raw) return;
+        const c = JSON.parse(raw);
+        if (c.url) document.getElementById("gasWebhookUrl").value = c.url;
+        if (c.email) document.getElementById("gasTargetEmail").value = c.email;
+        if (typeof c.autoOnSave === "boolean") document.getElementById("gasAutoOnSave").checked = c.autoOnSave;
+      } catch (e) {}
+    }
+    function saveGasConfig() {
+      try {
+        const cfg = {
+          url: (document.getElementById("gasWebhookUrl")?.value || "").trim(),
+          email: (document.getElementById("gasTargetEmail")?.value || "").trim(),
+          autoOnSave: !!document.getElementById("gasAutoOnSave")?.checked
+        };
+        localStorage.setItem(GAS_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+    async function sendReportToGas(silentIfUnconfigured = true) {
+      const url = (document.getElementById("gasWebhookUrl")?.value || "").trim();
+      const email = (document.getElementById("gasTargetEmail")?.value || "").trim();
+      if (!url) {
+        if (!silentIfUnconfigured) alert("እባክዎ መጀመሪያ የGoogle Apps Script Web App URL ያስገቡ።");
+        return;
+      }
+      const computed = getComputedEntries();
+      const totExp = computed.reduce((s, r) => s + r.le, 0);
+      const totPay = computed.reduce((s, r) => s + r.lp, 0);
+      const summaryLines = [
+        "Drug Registry — የመድኃኒት መዝገብ ዝርዝር",
+        "ጠቅላላ መዝገብ ብዛት: " + computed.length,
+        "ጠቅላላ ወጪ: " + fmtMoney(totExp) + " ብር",
+        "ጠቅላላ ገቢ: " + fmtMoney(totPay) + " ብር",
+        "ጠቅላላ የቀረ እዳ: " + fmtMoney(totExp - totPay) + " ብር"
+      ];
+      const payload = {
+        date: new Date().toISOString().slice(0, 10),
+        email,
+        summaryText: summaryLines.join("\n"),
+        rows: computed.map(r => ({
+          date: r.date, expert: r.expert, kebele: r.kebele || "",
+          medicine: r.medicine, unit: r.unit, qty: Number(r.qty || 0),
+          price: Number(r.lockP || 0), expense: Number(r.le || 0), payment: Number(r.lp || 0)
+        }))
+      };
+      const badge = document.getElementById("autoSyncStatusBadge");
+      try {
+        if (badge) badge.textContent = "በመላክ ላይ...";
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (badge) badge.textContent = "ተልኳል ✓";
+        notify("መረጃው ተልኳል።");
+      } catch (err) {
+        if (badge) badge.textContent = "አልተላከም";
+        if (!silentIfUnconfigured) alert("መላክ አልተቻለም፦ የኢንተርኔት ግንኙነት ወይም URL ያረጋግጡ።");
+      }
+    }
+
+    function renderAll() {
+      syncDatalists();
+      renderAllFilters();
+      renderLedger();
+      renderStock();
+      renderCatalog();
+      renderExpertIncomeOnly();
+      recalc();
+    }
+
+    loadGasConfig();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("fDate").value = todayStr;
+    document.getElementById("stDate").value = todayStr;
+    addRow();
+    renderAll();
+  </script>
+</body>
+</html>
